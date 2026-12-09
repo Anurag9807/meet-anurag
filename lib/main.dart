@@ -1,7 +1,12 @@
+import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:video_player/video_player.dart';
 
 // ======================= DATA (yahan se sab edit karo) =======================
 const kPhoto = 'assets/images/my1.png';
@@ -15,6 +20,12 @@ const kTagline = 'Born in Fatehpur. Living in Haridwar. Building a life bigger t
 const kWhatsapp = 'https://wa.me/919807237945?text=Hi%20Anurag%2C%20I%20found%20you%20through%20your%20page';
 const kX = 'https://x.com/anuragprata9807';
 const kEmail = 'mailto:anuragsingh9807@gmail.com';
+
+// Deploy karne ke baad jo link mile wo yahan daalo (Share button isi ko copy karta hai)
+const kSiteUrl = 'https://YOUR-SITE-LINK-HERE';
+
+// Video (folder ka naam 'vedio' hi rakha hai, jaise aapke project me hai)
+const kRideVideo = 'assets/vedio/Video-859.mp4';
 
 const quote = 'Discipline, patience and a little bit of style.';
 const story =
@@ -32,25 +43,42 @@ const interests = <(IconData, String, String, String)>[
 const journey = <(String, String, String)>[
   ('Where it began', 'Fatehpur, Uttar Pradesh', 'Roots, values and the first dreams'),
   ('2018 – 2022', 'Kanpur', 'College years and a lot of growing up'),
+  ('A year in', 'Noida, Uttar Pradesh', 'One year in the NCR, learning fast'),
   ('Today', 'Haridwar, Uttarakhand', 'Building the life I always imagined'),
 ];
 
-// ---------- GALLERY: real HD network photos ----------
-String _px(int id) => 'https://images.pexels.com/photos/$id/pexels-photo-$id.jpeg?auto=compress&cs=tinysrgb&w=1200';
-String _un(String id) => 'https://images.unsplash.com/photo-$id?fm=jpg&q=80&w=1200&auto=format&fit=crop';
+// ---------- TRAVEL: jin jagah ghoom chuka hu ----------
+// Photos ko assets/images/places/ me rakho (naam same hona chahiye).
+// (place, one-line tag, image path)
+const places = <(String, String, String)>[
+  ('Rishikesh', 'Yoga capital on the Ganga', 'assets/images/places/rishikesh.jpg'),
+  ('Haridwar', 'Har Ki Pauri and home', 'assets/images/places/haridwar.jpg'),
+  ('Dehradun', 'The capital city', 'assets/images/places/dehradun.jpg'),
+  ('Mussoorie', 'Queen of the Hills', 'assets/images/places/mussoorie.jpg'),
+  ('Devprayag', 'Where the Ganga is born', 'assets/images/places/devprayag.jpg'),
+  ('Karnaprayag', 'Alaknanda meets Pindar', 'assets/images/places/karnaprayag.jpg'),
+  ('Rudraprayag', 'Alaknanda meets Mandakini', 'assets/images/places/rudraprayag.jpg'),
+  ('Harsil', 'Apple orchards and Bhagirathi valley', 'assets/images/places/harsil.jpg'),
+  ('Tehri', 'The great lake in the hills', 'assets/images/places/tehri.jpg'),
+  ('Kanatal', 'Quiet pine-forest hills', 'assets/images/places/kanatal.jpg'),
+  ('Dhanaulti', 'Deodar forests and cool air', 'assets/images/places/dhanaulti.jpg'),
+  ('Noida', 'A year in the NCR', 'assets/images/places/noida.jpg'),
+];
 
-// (url, category, title, caption)
+// ---------- GALLERY: apni photos ----------
+// Photos ko assets/images/gallery/ folder me rakho (naam bilkul same hona chahiye).
+// (image path, category, title, caption)
 final gallery = <(String, String, String, String)>[
-  (_un('1760689040816-a3b4a1d53ce6'), 'Cars', 'Pure Horsepower', 'Some dreams come with a roar.'),
-  (_px(1396132), 'Home', 'Home, Lit Up', 'Where the hustle rests and dreams recharge.'),
-  (_un('1744782211816-c5224434614f'), 'Trading', 'The Trading Desk', 'Patience pays. Price action never lies.'),
-  (_un('1654609346025-5b50ec12324d'), 'Horses', 'Royal Spirit', 'Grace, power and freedom in one heartbeat.'),
-  (_un('1559096996-540df6c31ae1'), 'Pitbull', 'Loyalty Level: Pit Bull', 'Strong outside, pure love inside.'),
-  (_un('1770884569997-fb5dc74db82e'), 'Cars', 'Future Garage', 'Today a vision. Tomorrow a reality.'),
-  (_px(106399), 'Home', 'Dusk at Home', 'Every glowing window is a promise.'),
-  (_un('1768055104929-cf2317674a80'), 'Trading', 'Charts & Conviction', 'Screens on, emotions off.'),
-  (_un('1553284965-5dd8352ff1bd'), 'Horses', 'Wild & Free', 'Run like nobody is watching.'),
-  (_un('1627149027235-8653e3dda926'), 'Pitbull', 'Born Fearless', 'Small paws today, big heart forever.'),
+  ('assets/images/gallery/cars1.jpg', 'Cars', 'Pure Horsepower', 'Some dreams come with a roar.'),
+  ('assets/images/gallery/home1.jpg', 'Home', 'Home, Lit Up', 'Where the hustle rests and dreams recharge.'),
+  ('assets/images/gallery/trading1.jpg', 'Trading', 'The Trading Desk', 'Patience pays. Price action never lies.'),
+  ('assets/images/gallery/horse1.jpg', 'Horses', 'Royal Spirit', 'Grace, power and freedom in one heartbeat.'),
+  ('assets/images/gallery/pitbull1.jpg', 'Pitbull', 'Loyalty Level: Pit Bull', 'Strong outside, pure love inside.'),
+  ('assets/images/gallery/cars2.jpg', 'Cars', 'Future Garage', 'Today a vision. Tomorrow a reality.'),
+  ('assets/images/gallery/home2.jpg', 'Home', 'Dusk at Home', 'Every glowing window is a promise.'),
+  ('assets/images/gallery/trading2.jpg', 'Trading', 'Charts & Conviction', 'Screens on, emotions off.'),
+  ('assets/images/gallery/horse2.jpg', 'Horses', 'Wild & Free', 'Run like nobody is watching.'),
+  ('assets/images/gallery/pitbull2.jpg', 'Pitbull', 'Born Fearless', 'Small paws today, big heart forever.'),
 ];
 
 const cats = <(String, String)>[
@@ -66,6 +94,7 @@ const navItems = <(IconData, String)>[
   (Icons.home_rounded, 'Home'),
   (Icons.person_rounded, 'About'),
   (Icons.photo_library_rounded, 'Gallery'),
+  (Icons.landscape_rounded, 'Travel'),
   (Icons.mail_rounded, 'Contact'),
 ];
 
@@ -90,7 +119,7 @@ class C {
 }
 
 TextStyle ts(double s, {FontWeight w = FontWeight.w400, Color? c, double h = 1.4, double ls = 0}) =>
-    TextStyle(fontSize: s, fontWeight: w, color: c ?? C.ink, height: h, letterSpacing: ls);
+    GoogleFonts.poppins(fontSize: s, fontWeight: w, color: c ?? C.ink, height: h, letterSpacing: ls);
 
 Widget gtxt(String s, double size, {Gradient g = C.warm, FontWeight w = FontWeight.w900, double h = 1.05}) => ShaderMask(
   blendMode: BlendMode.srcIn,
@@ -114,7 +143,7 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
     valueListenable: dark,
     builder: (_, d, __) => MaterialApp(
-      title: kName,
+      title: 'AP Atlas',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
@@ -122,7 +151,7 @@ class App extends StatelessWidget {
         scaffoldBackgroundColor: C.bg,
         colorScheme: ColorScheme.fromSeed(seedColor: C.a1, brightness: d ? Brightness.dark : Brightness.light),
       ),
-      home: const Home(),
+      home: const Intro(),
     ),
   );
 }
@@ -163,6 +192,7 @@ class _Card2State extends State<Card2> {
         onTap: widget.onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
+          transform: Matrix4.translationValues(0, hover && tappable ? -4 : 0, 0),
           padding: widget.padding,
           decoration: BoxDecoration(
             color: widget.gradient == null ? C.card : null,
@@ -178,22 +208,29 @@ class _Card2State extends State<Card2> {
   }
 }
 
-Widget netImg(String url, {BoxFit fit = BoxFit.cover}) => Image.network(
-  url,
-  fit: fit,
-  loadingBuilder: (_, child, p) => p == null
-      ? child
-      : Container(
+// Asset (local) aur network dono images handle karta hai
+Widget netImg(String src, {BoxFit fit = BoxFit.cover}) {
+  Widget fallback() => Container(
     color: C.card2,
     alignment: Alignment.center,
-    child: const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2, color: C.orange)),
-  ),
-  errorBuilder: (_, __, ___) => Container(
-    color: C.card2,
-    alignment: Alignment.center,
-    child: Icon(Icons.broken_image_outlined, color: C.mut, size: 34),
-  ),
-);
+    child: Icon(Icons.image_outlined, color: C.mut, size: 34),
+  );
+  if (!src.startsWith('http')) {
+    return Image.asset(src, fit: fit, errorBuilder: (_, __, ___) => fallback());
+  }
+  return Image.network(
+    src,
+    fit: fit,
+    loadingBuilder: (_, child, p) => p == null
+        ? child
+        : Container(
+      color: C.card2,
+      alignment: Alignment.center,
+      child: const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2, color: C.orange)),
+    ),
+    errorBuilder: (_, __, ___) => fallback(),
+  );
+}
 
 // style: 0 orange CTA, 1 outline, 2 white, 3 ghost-on-gradient
 Widget btn(IconData i, String t, String url, {int style = 1, bool full = false}) {
@@ -265,6 +302,467 @@ Widget eyebrow(String t) => Row(mainAxisSize: MainAxisSize.min, children: [
   Text(t.toUpperCase(), style: ts(11, w: FontWeight.w800, c: C.orange, ls: 2.5)),
 ]);
 
+// ============================ UI EXTRAS ============================
+Widget _stat(String n, String l) => Expanded(
+  child: Container(
+    padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 14),
+    decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line)),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      gtxt(n, 26),
+      const SizedBox(height: 2),
+      Text(l, style: ts(11.5, w: FontWeight.w700, c: C.mut, ls: .5)),
+    ]),
+  ),
+);
+
+Widget stats() => Row(children: [
+  _stat('${places.length}', 'Places'),
+  const SizedBox(width: 10),
+  _stat('${gallery.length}', 'Moments'),
+  const SizedBox(width: 10),
+  _stat('${interests.length}', 'Passions'),
+]);
+
+// Scroll karne par section fade + slide-up hota hai
+class Reveal extends StatefulWidget {
+  final Widget child;
+  final int delay;
+  const Reveal({super.key, required this.child, this.delay = 0});
+  @override
+  State<Reveal> createState() => _RevealState();
+}
+
+class _RevealState extends State<Reveal> {
+  bool shown = false, go = false;
+  ScrollPosition? pos;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    pos?.removeListener(_check);
+    pos = Scrollable.maybeOf(context)?.position;
+    pos?.addListener(_check);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+  }
+
+  void _check() {
+    if (shown || !mounted) return;
+    final ro = context.findRenderObject();
+    if (ro is! RenderBox || !ro.attached || !ro.hasSize) return;
+    if (ro.localToGlobal(Offset.zero).dy < MediaQuery.sizeOf(context).height * .9) {
+      shown = true;
+      pos?.removeListener(_check);
+      Future.delayed(Duration(milliseconds: widget.delay), () {
+        if (mounted) setState(() => go = true);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    pos?.removeListener(_check);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedOpacity(
+    opacity: go ? 1 : 0,
+    duration: const Duration(milliseconds: 700),
+    curve: Curves.easeOut,
+    child: AnimatedSlide(
+      offset: go ? Offset.zero : const Offset(0, .03),
+      duration: const Duration(milliseconds: 700),
+      curve: Curves.easeOutCubic,
+      child: widget.child,
+    ),
+  );
+}
+
+// Photo halka sa upar-neeche tairta hai
+class Float extends StatefulWidget {
+  final Widget child;
+  const Float({super.key, required this.child});
+  @override
+  State<Float> createState() => _FloatState();
+}
+
+class _FloatState extends State<Float> with SingleTickerProviderStateMixin {
+  late final ac = AnimationController(vsync: this, duration: const Duration(milliseconds: 3200))..repeat(reverse: true);
+  @override
+  void dispose() {
+    ac.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: ac,
+    child: widget.child,
+    builder: (_, c) => Transform.translate(offset: Offset(0, -10 * Curves.easeInOut.transform(ac.value)), child: c),
+  );
+}
+
+// Peeche dheere chalne wale rangeen glow
+class Blobs extends StatefulWidget {
+  const Blobs({super.key});
+  @override
+  State<Blobs> createState() => _BlobsState();
+}
+
+class _BlobsState extends State<Blobs> with SingleTickerProviderStateMixin {
+  late final ac = AnimationController(vsync: this, duration: const Duration(seconds: 16))..repeat(reverse: true);
+  @override
+  void dispose() {
+    ac.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: ac,
+    builder: (_, __) {
+      final t = Curves.easeInOut.transform(ac.value);
+      return Stack(fit: StackFit.expand, children: [
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: Alignment(-.9 + .8 * t, -.7 + .4 * t),
+              radius: .75,
+              colors: [C.a2.withValues(alpha: C.d ? .16 : .10), Colors.transparent],
+            ),
+          ),
+        ),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: Alignment(.9 - .7 * t, .8 - .5 * t),
+              radius: .7,
+              colors: [C.orange.withValues(alpha: C.d ? .11 : .08), Colors.transparent],
+            ),
+          ),
+        ),
+      ]);
+    },
+  );
+}
+
+// Hero ke neeche chalti hui patti
+class Marquee extends StatefulWidget {
+  const Marquee({super.key});
+  @override
+  State<Marquee> createState() => _MarqueeState();
+}
+
+class _MarqueeState extends State<Marquee> with SingleTickerProviderStateMixin {
+  static const items = ['TRADING', 'CARS', 'HORSES', 'PIT BULLS', 'UTTARAKHAND', 'BIKE RIDES', 'HARIDWAR'];
+  final sc = ScrollController();
+  late final Ticker tk;
+
+  @override
+  void initState() {
+    super.initState();
+    tk = createTicker((e) {
+      if (sc.hasClients) sc.jumpTo(e.inMilliseconds * .045);
+    })..start();
+  }
+
+  @override
+  void dispose() {
+    tk.dispose();
+    sc.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 46,
+    decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(30), border: Border.all(color: C.line)),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(30),
+      child: ListView.builder(
+        controller: sc,
+        scrollDirection: Axis.horizontal,
+        physics: const NeverScrollableScrollPhysics(),
+        itemBuilder: (_, i) => Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(children: [
+              Text(items[i % items.length], style: ts(12, w: FontWeight.w800, c: C.mut, ls: 2)),
+              const SizedBox(width: 32),
+              Text('✦', style: ts(12, c: C.orange)),
+            ]),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+// Trader / Traveler / Biker / Dreamer badalta rehta hai
+class RoleTicker extends StatefulWidget {
+  const RoleTicker({super.key});
+  @override
+  State<RoleTicker> createState() => _RoleTickerState();
+}
+
+class _RoleTickerState extends State<RoleTicker> {
+  static const roles = ['Trader', 'Traveler', 'Biker', 'Dreamer'];
+  int i = 0;
+  Timer? t;
+
+  @override
+  void initState() {
+    super.initState();
+    t = Timer.periodic(const Duration(milliseconds: 2200), (_) {
+      if (mounted) setState(() => i = (i + 1) % roles.length);
+    });
+  }
+
+  @override
+  void dispose() {
+    t?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+    Text('I’m a ', style: ts(19, w: FontWeight.w600, c: C.mut)),
+    AnimatedSwitcher(
+      duration: const Duration(milliseconds: 450),
+      transitionBuilder: (c, a) => FadeTransition(
+        opacity: a,
+        child: SlideTransition(position: Tween<Offset>(begin: const Offset(0, .5), end: Offset.zero).animate(a), child: c),
+      ),
+      child: KeyedSubtree(key: ValueKey(i), child: gtxt(roles[i], 19, w: FontWeight.w800)),
+    ),
+  ]);
+}
+
+// ============================ INTRO ANIMATION ============================
+class RingPainter extends CustomPainter {
+  final double t;
+  RingPainter(this.t);
+  @override
+  void paint(Canvas c, Size s) {
+    final r = Rect.fromCircle(center: s.center(Offset.zero), radius: s.width / 2 - 2);
+    c.drawArc(r, 0, 6.2832, false, Paint()..style = PaintingStyle.stroke..strokeWidth = 2..color = Colors.white.withValues(alpha: .08));
+    c.drawArc(
+      r,
+      -1.5708,
+      6.2832 * t,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..strokeCap = StrokeCap.round
+        ..shader = const SweepGradient(
+          colors: [C.a1, C.a2, C.orange, C.a1],
+          transform: GradientRotation(-1.5708),
+        ).createShader(r),
+    );
+  }
+
+  @override
+  bool shouldRepaint(RingPainter o) => o.t != t;
+}
+
+class Intro extends StatefulWidget {
+  const Intro({super.key});
+  @override
+  State<Intro> createState() => _IntroState();
+}
+
+class _IntroState extends State<Intro> with SingleTickerProviderStateMixin {
+  late final AnimationController ac = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600));
+  bool done = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ac.addStatusListener((s) {
+      if (s == AnimationStatus.completed) _finish();
+    });
+    ac.forward();
+  }
+
+  void _finish() {
+    if (mounted && !done) setState(() => done = true);
+  }
+
+  @override
+  void dispose() {
+    ac.dispose();
+    super.dispose();
+  }
+
+  Animation<double> _iv(double a, double b, [Curve c = Curves.easeOut]) =>
+      CurvedAnimation(parent: ac, curve: Interval(a, b, curve: c));
+
+  Widget _splash() {
+    final ring = _iv(0, .7, Curves.easeInOutCubic);
+    final word = _iv(.3, .62, Curves.easeOutCubic);
+    final sub = _iv(.55, .85);
+    return Scaffold(
+      key: const ValueKey('splash'),
+      backgroundColor: const Color(0xFF07080C),
+      body: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _finish, // tap karke skip
+        child: Stack(children: [
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(center: const Alignment(0, -.15), radius: .8, colors: [C.a1.withValues(alpha: .20), Colors.transparent]),
+              ),
+            ),
+          ),
+          Center(
+            child: AnimatedBuilder(
+              animation: ac,
+              builder: (_, __) => Column(mainAxisSize: MainAxisSize.min, children: [
+                SizedBox(
+                  width: 156,
+                  height: 156,
+                  child: Stack(alignment: Alignment.center, children: [
+                    CustomPaint(size: const Size(156, 156), painter: RingPainter(ring.value)),
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(30),
+                        boxShadow: [BoxShadow(color: C.a2.withValues(alpha: .35), blurRadius: 40)],
+                      ),
+                      child: logo(108),
+                    ),
+                  ]),
+                ),
+                const SizedBox(height: 30),
+                ClipRect(
+                  child: SlideTransition(
+                    position: Tween<Offset>(begin: const Offset(0, 1.1), end: Offset.zero).animate(word),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      gtxt('AP', 40, w: FontWeight.w800),
+                      const SizedBox(width: 10),
+                      Text('Atlas', style: ts(40, w: FontWeight.w800, c: Colors.white, h: 1.05)),
+                    ]),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                FadeTransition(
+                  opacity: sub,
+                  child: Text('ANURAG PRATAP SINGH', style: ts(11.5, w: FontWeight.w600, c: Colors.white54, ls: 3.5)),
+                ),
+              ]),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: const Duration(milliseconds: 800),
+    switchInCurve: Curves.easeOutCubic,
+    switchOutCurve: Curves.easeInCubic,
+    transitionBuilder: (c, a) => FadeTransition(
+      opacity: a,
+      child: ScaleTransition(scale: Tween<double>(begin: 1.05, end: 1).animate(a), child: c),
+    ),
+    child: done ? const Home(key: ValueKey('home')) : _splash(),
+  );
+}
+
+// ============================ RIDE VIDEO ============================
+class RideVideo extends StatefulWidget {
+  const RideVideo({super.key});
+  @override
+  State<RideVideo> createState() => _RideVideoState();
+}
+
+class _RideVideoState extends State<RideVideo> {
+  late final VideoPlayerController vc;
+  bool ready = false, failed = false, muted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    vc = VideoPlayerController.asset(kRideVideo);
+    vc.initialize().then((_) {
+      if (!mounted) return;
+      vc.setLooping(true);
+      setState(() => ready = true);
+    }).catchError((_) {
+      if (mounted) setState(() => failed = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    vc.dispose();
+    super.dispose();
+  }
+
+  void toggle() => vc.value.isPlaying ? vc.pause() : vc.play();
+
+  void mute() {
+    setState(() => muted = !muted);
+    vc.setVolume(muted ? 0 : 1);
+  }
+
+  Widget round(IconData i, double size) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.black.withValues(alpha: .5), border: Border.all(color: Colors.white.withValues(alpha: .3))),
+    child: Icon(i, color: Colors.white, size: size * .5),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    if (failed) return const SizedBox.shrink();
+    final vertical = ready && vc.value.aspectRatio < 1;
+    return Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: vertical ? 380 : 860),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: AspectRatio(
+            aspectRatio: ready ? vc.value.aspectRatio : 16 / 9,
+            child: Stack(fit: StackFit.expand, children: [
+              const ColoredBox(color: Colors.black),
+              if (ready) VideoPlayer(vc) else const Center(child: CircularProgressIndicator(color: C.orange, strokeWidth: 2)),
+              if (ready)
+                ValueListenableBuilder<VideoPlayerValue>(
+                  valueListenable: vc,
+                  builder: (_, v, __) => Stack(fit: StackFit.expand, children: [
+                    Tap(
+                      onTap: toggle,
+                      child: Container(
+                        color: v.isPlaying ? Colors.transparent : Colors.black.withValues(alpha: .35),
+                        alignment: Alignment.center,
+                        child: v.isPlaying ? null : round(Icons.play_arrow_rounded, 68),
+                      ),
+                    ),
+                    Positioned(top: 12, right: 12, child: Tap(onTap: mute, child: round(muted ? Icons.volume_off_rounded : Icons.volume_up_rounded, 40))),
+                    Positioned(top: 14, left: 14, child: glass(Icons.two_wheeler_rounded, 'Bike ride · Rishikesh', iconColor: C.amber)),
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: VideoProgressIndicator(
+                        vc,
+                        allowScrubbing: true,
+                        colors: VideoProgressColors(playedColor: C.orange, bufferedColor: Colors.white24, backgroundColor: Colors.white10),
+                      ),
+                    ),
+                  ]),
+                ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 // ============================ PAGE ============================
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -274,7 +772,7 @@ class Home extends StatefulWidget {
 
 class _HomeState extends State<Home> {
   final sc = ScrollController();
-  final keys = List.generate(4, (_) => GlobalKey());
+  final keys = List.generate(5, (_) => GlobalKey());
   int active = 0;
   String cat = 'All';
 
@@ -328,6 +826,20 @@ class _HomeState extends State<Home> {
     ),
   );
 
+  Widget shareBtn() => Tap(
+    onTap: () async {
+      await Clipboard.setData(const ClipboardData(text: kSiteUrl));
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Link copied!')));
+    },
+    child: Container(
+      width: 38,
+      height: 38,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: C.card2),
+      child: Icon(Icons.share_rounded, size: 17, color: C.ink),
+    ),
+  );
+
   Widget topBar(bool w) => Positioned(
     top: 0,
     left: 0,
@@ -368,6 +880,8 @@ class _HomeState extends State<Home> {
                         ),
                       const SizedBox(width: 10),
                     ],
+                    shareBtn(),
+                    const SizedBox(width: 8),
                     themeBtn(),
                   ]),
                 ),
@@ -486,6 +1000,8 @@ class _HomeState extends State<Home> {
       Text('Hi, I’m', style: ts(20, w: FontWeight.w600, c: C.mut)),
       gtxt(kFirst, size),
       Text(kRest, style: ts(size, w: FontWeight.w900, h: 1.05)),
+      const SizedBox(height: 12),
+      const RoleTicker(),
       const SizedBox(height: 20),
       ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 520),
@@ -497,6 +1013,8 @@ class _HomeState extends State<Home> {
         btn(Icons.mail_outline_rounded, 'Email me', kEmail),
         btn(Icons.alternate_email, 'X', kX),
       ]),
+      const SizedBox(height: 28),
+      ConstrainedBox(constraints: const BoxConstraints(maxWidth: 520), child: stats()),
     ]);
   }
 
@@ -540,7 +1058,9 @@ class _HomeState extends State<Home> {
           ),
         ),
       ),
-      const SizedBox(height: 18),
+      const SizedBox(height: 16),
+      const RoleTicker(),
+      const SizedBox(height: 10),
       Text(kTagline, style: ts(14, c: C.mut, h: 1.65)),
       const SizedBox(height: 18),
       btn(Icons.chat_rounded, 'Message on WhatsApp', kWhatsapp, style: 0, full: true),
@@ -550,17 +1070,19 @@ class _HomeState extends State<Home> {
         const SizedBox(width: 10),
         Expanded(child: btn(Icons.alternate_email, 'X', kX, full: true)),
       ]),
+      const SizedBox(height: 18),
+      stats(),
     ]),
   );
 
   Widget hero(bool w, double width) {
-    if (!w) return mobileHero();
+    if (!w) return Reveal(child: mobileHero());
     return Padding(
       padding: const EdgeInsets.only(top: 130, bottom: 24),
       child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-        Expanded(flex: 11, child: heroText(width)),
+        Expanded(flex: 11, child: Reveal(child: heroText(width))),
         const SizedBox(width: 56),
-        Expanded(flex: 9, child: Align(alignment: Alignment.centerRight, child: photoCard())),
+        Expanded(flex: 9, child: Reveal(delay: 250, child: Align(alignment: Alignment.centerRight, child: Float(child: photoCard())))),
       ]),
     );
   }
@@ -642,6 +1164,10 @@ class _HomeState extends State<Home> {
   });
 
   Widget about(bool w) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    Align(alignment: Alignment.centerLeft, child: eyebrow('About me')),
+    const SizedBox(height: 12),
+    Text('The story so far', style: ts(w ? 34 : 26, w: FontWeight.w900, h: 1.1)),
+    SizedBox(height: w ? 24 : 18),
     if (w)
       IntrinsicHeight(
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -761,6 +1287,75 @@ class _HomeState extends State<Home> {
     masonry(w),
   ]);
 
+  // ---------- travel ----------
+  Widget placeTile(int i, bool w) {
+    final p = places[i];
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(w ? 24 : 20),
+      child: AspectRatio(
+        aspectRatio: 4 / 5,
+        child: Stack(fit: StackFit.expand, children: [
+          Image.asset(
+            p.$3,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => Container(
+              decoration: BoxDecoration(gradient: i.isOdd ? C.warm : C.grad),
+              alignment: Alignment.center,
+              child: const Icon(Icons.landscape_rounded, color: Colors.white54, size: 44),
+            ),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.center,
+                end: Alignment.bottomCenter,
+                colors: [Colors.transparent, Colors.black.withValues(alpha: .82)],
+              ),
+            ),
+          ),
+          Positioned(top: 12, left: 12, child: glass(Icons.place_rounded, (i + 1).toString().padLeft(2, '0'), iconColor: C.amber)),
+          Positioned(
+            left: w ? 16 : 12,
+            right: w ? 16 : 12,
+            bottom: w ? 14 : 12,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text(p.$1, style: ts(w ? 17 : 15, w: FontWeight.w800, c: Colors.white, h: 1.2)),
+              const SizedBox(height: 3),
+              Text(p.$2, maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(w ? 12 : 11, c: Colors.white70, h: 1.35)),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  Widget travelBlock(bool w) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    eyebrow('Travel'),
+    const SizedBox(height: 12),
+    Text('Wandering the hills', style: ts(w ? 34 : 26, w: FontWeight.w900, h: 1.1)),
+    const SizedBox(height: 6),
+    Text('Uttarakhand, one prayag at a time.', style: ts(13.5, c: C.mut)),
+    const SizedBox(height: 18),
+    const RideVideo(),
+    SizedBox(height: w ? 28 : 20),
+    SizedBox(
+      height: (w ? 270.0 : 210.0) * 1.25,
+      child: ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(
+          dragDevices: {PointerDeviceKind.touch, PointerDeviceKind.mouse, PointerDeviceKind.trackpad},
+        ),
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: places.length,
+          separatorBuilder: (_, __) => SizedBox(width: w ? 14 : 12),
+          itemBuilder: (_, i) => SizedBox(width: w ? 270 : 210, child: placeTile(i, w)),
+        ),
+      ),
+    ),
+    const SizedBox(height: 10),
+    Text('Drag or swipe to explore  →', style: ts(12, c: C.mut)),
+  ]);
+
   // ---------- contact ----------
   Widget contact(bool w) => Card2(
     radius: w ? 36 : 28,
@@ -853,6 +1448,7 @@ class _HomeState extends State<Home> {
               ),
             ),
           ),
+          const Positioned.fill(child: IgnorePointer(child: Blobs())),
           SingleChildScrollView(
             controller: sc,
             child: Center(
@@ -862,9 +1458,11 @@ class _HomeState extends State<Home> {
                   padding: EdgeInsets.fromLTRB(pad, 0, pad, w ? 40 : 120),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     section(0, 0, hero(w, width)),
-                    section(1, gap, about(w)),
-                    section(2, gap, galleryBlock(w)),
-                    section(3, gap, contact(w)),
+                    Padding(padding: EdgeInsets.only(top: w ? 36 : 28), child: const Marquee()),
+                    section(1, gap, Reveal(child: about(w))),
+                    section(2, gap, Reveal(child: galleryBlock(w))),
+                    section(3, gap, Reveal(child: travelBlock(w))),
+                    section(4, gap, Reveal(child: contact(w))),
                     footer(w),
                   ]),
                 ),
